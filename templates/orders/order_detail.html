@@ -1,0 +1,64 @@
+<!-- templates/order/order_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <a href="{% url 'order_list' %}" class="btn btn-secondary mb-3">← Назад к заказам</a>
+    
+    <h1 class="mb-4">Заказ #{{ order.id }}</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Товары в заказе</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                        <div>
+                            <h6 class="mb-1">{{ item.product.name }}</h6>
+                            <small class="text-muted">Количество: {{ item.quantity }}</small>
+                        </div>
+                        <div class="text-end">
+                            <strong>{{ item.price }} руб. × {{ item.quantity }}</strong>
+                            <br>
+                            <strong>{{ item.get_total }} руб.</strong>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <h5>Итого:</h5>
+                        <h5>{{ order.total_price }} руб.</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Информация о заказе</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Дата заказа:</strong><br>{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Статус:</strong><br>
+                        <span class="badge 
+                            {% if order.status == 'completed' %}bg-success
+                            {% elif order.status == 'processing' %}bg-primary
+                            {% elif order.status == 'pending' %}bg-warning
+                            {% else %}bg-danger{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+                    {% if order.shipping_address %}
+                    <p><strong>Адрес доставки:</strong><br>{{ order.shipping_address }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

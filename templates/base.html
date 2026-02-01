@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LIV-Lib - Книжный магазин{% endblock %}</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22></text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .product-card {
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        /* Стили для выпадающего меню пользователя */
+        .user-dropdown-menu {
+            min-width: 200px;
+        }
+        .user-dropdown-menu .dropdown-item {
+            padding: 8px 16px;
+        }
+        .user-dropdown-menu .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        /* Стили для бейджа корзины */
+        .cart-badge {
+            font-size: 0.7em;
+            padding: 0.25em 0.5em;
+        }
+
+        /* Стили для бейджа заказов */
+        .orders-badge {
+            font-size: 0.7em;
+            padding: 0.25em 0.5em;
+        }
+
+        /* Исправление для Select2 */
+        .select2-container--default .select2-search--inline .select2-search__field {
+            appearance: textfield;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">LIV-Lib</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="{% url 'home' %}">Главная</a>
+                    <a class="nav-link" href="{% url 'product_list' %}">Все товары</a>
+
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            Категории
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'category_products' 3 %}">Young Adult</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 2 %}">Fantasy</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_products' 1 %}">FanFiction</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="navbar-nav">
+                    <a href="{% url 'cart_view' %}" class="nav-link position-relative me-3">
+                        <i class="fas fa-shopping-cart"></i>
+                        {% if user.is_authenticated and user.cart.total_quantity %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge">
+                            {{ user.cart.total_quantity }}
+                            <span class="visually-hidden">товаров в корзине</span>
+                        </span>
+                        {% endif %}
+                    </a>
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'order_list' %}" class="nav-link position-relative me-3">
+                        <i class="fas fa-clipboard-list"></i> Заказы
+                        {% if order_count and order_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary orders-badge">
+                            {{ order_count }}
+                            <span class="visually-hidden">заказов</span>
+                        </span>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> Привет, {{ user.first_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
+                            <li><a href="{% url 'profile' %}" class="dropdown-item"><i class="fas fa-user-circle"></i>Мой профиль</a></li>
+                            <li>
+                                <a href="{% url 'order_list' %}" class="dropdown-item">
+                                    <i class="fas fa-clipboard-list"></i>Мои заказы
+                                    {% if order_count and order_count > 0 %}
+                                    <span class="badge bg-primary rounded-pill float-end">{{ order_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'cart_view' %}" class="dropdown-item">
+                                    <i class="fas fa-shopping-cart"></i>Корзина
+                                    {% if user.cart.total_quantity %}
+                                    <span class="badge bg-primary rounded-pill float-end">{{ user.cart.total_quantity }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% if user.is_staff %}
+                            <li>
+                                <a href="/admin/" class="dropdown-item" target="_blank">
+                                    <i class="fas fa-cog"></i>Админ-панель
+                                </a>
+                            </li>
+                            {% endif %}
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" class="d-inline w-100">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger border-0 bg-transparent w-100 text-start" style="cursor: pointer;">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Выйти
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="nav-link">Войти</a>
+                    <a href="{% url 'register' %}" class="nav-link">Регистрация</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; {{ year|default:"2025" }} LIV-Lib. Все права защищены.</p>
+            <p class="text-muted">Книжный интернет-магазин</p>
+            <a href="{% url 'about' %}" class="btn btn-secondary">О нас</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/i18n/ru.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            $('select.select2').select2({
+                theme: 'bootstrap-5',
+                language: 'ru',
+                width: '100%',
+                placeholder: 'Выберите вариант...',
+                allowClear: true
+            });
+        });
+
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

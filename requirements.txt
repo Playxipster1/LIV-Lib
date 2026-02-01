@@ -1,0 +1,7 @@
+Django==6.0.1
+Pillow==12.1.0
+psycopg2-binary==2.9.11
+django-crispy-forms==2.5
+crispy-bootstrap5==2025.6
+whitenoise==6.11.0
+django-environ==0.12.0

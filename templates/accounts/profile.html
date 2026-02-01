@@ -1,0 +1,128 @@
+<!-- templates/accounts/profile.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- Боковая панель -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-muted"></i>
+                    </div>
+                    <h5>{{ user.username }}</h5>
+                    <div class="mt-3">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-outline-dark me-2">
+                            <i class="fas fa-edit me-1"></i>Редактировать профиль
+                        </a>
+                        <a href="{% url 'change_password' %}" class="btn btn-outline-dark">
+                            <i class="fas fa-lock me-1"></i>Сменить пароль
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Навигация профиля -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6>Навигация</h6>
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'order_list' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clipboard-list me-2"></i>Мои заказы
+                        </a>
+                        <a href="{% url 'cart_view' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-shopping-cart me-2"></i>Корзина
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <!-- Основная информация -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Общая информация</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Имя пользователя:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.username }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Email:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.email }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Имя:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.first_name|default:"Не указано" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Фамилия:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.last_name|default:"Не указано" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Дата регистрации:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.date_joined|date:"d.m.Y H:i" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>Последний вход:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ user.last_login|date:"d.m.Y H:i"|default:"Никогда" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <h4 class="text-primary">{{ order_count|default:0 }}</h4>
+                                <small>Заказов</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <h4 class="text-success">{{ user.cart.total_quantity|default:0 }}</h4>
+                                <small>В корзине</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
